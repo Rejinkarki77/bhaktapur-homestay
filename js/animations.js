@@ -54,6 +54,8 @@
       familyImages.forEach((image) => {
         image.style.opacity = '1';
         image.style.transform = '';
+        image.style.filter = '';
+        image.style.zIndex = '';
       });
       if (familyIndex) familyIndex.firstChild.textContent = '01 ';
       return;
@@ -69,7 +71,7 @@
 
     familySteps.forEach((step, index) => {
       const distance = Math.abs(index - position);
-      const opacity = clamp(1 - distance * 2.4); // fully gone by the midpoint, so two paragraphs never overlap
+      const opacity = Math.round(position) === index ? 1 : 0; // one paragraph at a time; the CSS opacity transition crossfades the swap
       const offset = (index - position) * 22;
 
       step.style.opacity = opacity.toFixed(3);
@@ -81,16 +83,20 @@
     familyImages.forEach((image, index) => {
       const distance = index - position;
       const absoluteDistance = Math.abs(distance);
-      const opacity = clamp(1 - absoluteDistance * 0.62, 0.18, 1);
+      // Photos stay fully opaque: fading them let the cards show through each other and
+      // washed the whole scene out. The active photo comes forward (depth + z-index) and the
+      // others step back with a slight dim instead.
+      const shade = 1 - Math.min(absoluteDistance * 0.1, 0.16);
       const x = distance * 48;
       const y = absoluteDistance * 20;
       const z = 120 - absoluteDistance * 100;
       const rotation = distance * -7;
       const scale = 1 - Math.min(absoluteDistance * 0.11, 0.2);
 
-      image.style.opacity = opacity.toFixed(3);
+      image.style.opacity = '1';
+      image.style.zIndex = String(10 - Math.round(absoluteDistance * 4));
+      image.style.filter = `brightness(${shade.toFixed(3)})`;
       image.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotation.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
-      image.setAttribute('aria-hidden', opacity < 0.05 ? 'true' : 'false');
     });
 
     if (familyIndex) familyIndex.firstChild.textContent = `0${Math.min(3, Math.round(position) + 1)} `;
