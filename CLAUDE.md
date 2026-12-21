@@ -53,6 +53,9 @@ Header links should resolve to these IDs. The full gallery is an overlay opened 
 - Contact details live in the `CONTACT` object at the top of `js/main.js`; the booking section shows only filled fields. With no WhatsApp number, "Plan your stay" opens the Google Maps listing (cid 14803012370755236457).
 - Explore's second photo is Bhaktapur Durbar Square (`bhaktapur-pigeons.webp`); the old one was Swayambhunath in Kathmandu.
 - Head has a meta description, Open Graph tags and LodgingBusiness structured data.
+- Experience switcher is scoped to `#experience` (the Food section also uses `.xi`; the unscoped switcher hid the Food photo). Its images load eagerly and keep their clip-path wipe.
+- Phone gallery counter follows the horizontal swipe. Escape closes the mobile menu.
+- `js/animations.js` checks the desktop media query live, so resizing across 900px keeps the family story layout correct.
 
 ## Safe workflow
 

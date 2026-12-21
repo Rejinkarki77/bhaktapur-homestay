@@ -239,6 +239,7 @@ const IMG = {
         mb.setAttribute('aria-expanded', String(open));
         document.body.style.overflow = open ? 'hidden' : '';
     };
+    addEventListener('keydown', e => { if (e.key === 'Escape' && nav && nav.classList.contains('open') && mb) { mb.click(); mb.focus(); } });
     $$('#nav a').forEach(link => link.addEventListener('click', () => {
         if (nav && nav.classList.contains('open') && mb) mb.click();
     }));
@@ -252,14 +253,14 @@ const IMG = {
         $$('.tilt').forEach(el => { el.addEventListener('pointermove', e => { const r = el.getBoundingClientRect(), px = (e.clientX - r.left) / r.width - .5, py = (e.clientY - r.top) / r.height - .5; el.style.transform = `perspective(1000px) rotateY(${px * 4}deg) rotateX(${py * -3}deg) translateY(-4px)`; }); el.addEventListener('pointerleave', () => el.style.transform = ''); });
     }
     /* experience swapper */
-    const xi = $$('.xi'), xl = $$('.xl');
+    const xi = $$('#experience .xi'), xl = $$('#experience .xl'); /* scoped: the Food section also uses .xi */
     let xa = 0, z = 1, auto;
     function setX(i) { if (i === xa)
         return; xa = i; xi[i].style.zIndex = ++z; xi[i].classList.add('on'); xl.forEach((b, k) => b.classList.toggle('act', k === i)); setTimeout(() => xi.forEach((m, k) => { if (k !== xa)
         m.classList.remove('on'); }), 1200); }
     xl.forEach((b, i) => { ['mouseenter', 'focus', 'click'].forEach(ev => b.addEventListener(ev, () => { clearInterval(auto); setX(i); })); });
-    if (!RM)
-        auto = setInterval(() => setX((xa + 1) % 3), 4500);
+    if (!RM && xi.length)
+        auto = setInterval(() => setX((xa + 1) % xi.length), 4500);
     /* full gallery view + back to top */
     const gv = $('#gv'), ttb = $('#totop');
     function openGv() { if (gvOn)
@@ -322,6 +323,13 @@ const IMG = {
         mqs.forEach(m => m.u = m.t.scrollWidth / 4);
     }
     const mqs = $$('.mq-t').map(t => { const u = t.innerHTML; t.innerHTML = u + u + u + u; return { t, x: 0, dir: +t.dataset.dir || -1, u: 0 }; });
+    /* phones: the gallery is a swipeable row, so the counter follows the swipe */
+    if (gt) gt.addEventListener('scroll', () => {
+        if (dist) return;
+        const max = gt.scrollWidth - gt.clientWidth, p = max > 0 ? cl(gt.scrollLeft / max) : 0;
+        gb.style.transform = `scaleX(${p})`;
+        gc.textContent = `0${Math.round(p * (cards.length - 1)) + 1} / 0${cards.length}`;
+    }, { passive: true });
     addEventListener('resize', size);
     addEventListener('load', size);
     size();

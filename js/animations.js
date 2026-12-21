@@ -1,7 +1,7 @@
 /* Coordinated scroll reveals and the family storytelling scene. */
 (() => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const desktop = window.matchMedia('(min-width: 901px)').matches;
+  const desktopQuery = window.matchMedia('(min-width: 901px)'); // checked live, so resizing across 900px keeps the right layout
   const supportsObserver = 'IntersectionObserver' in window;
 
   if (reduceMotion) return;
@@ -45,7 +45,7 @@
     familyFrame = 0;
     if (!familySection || !familyStage || familySteps.length !== 3 || familyImages.length !== 3) return;
 
-    if (!desktop) {
+    if (!desktopQuery.matches) {
       familySteps.forEach((step) => {
         step.style.opacity = '1';
         step.style.transform = 'none';
